@@ -530,7 +530,7 @@ function render() {
     const m = awaiting[0];
     $('collectTitle').textContent = `Your ${m.type} is ready to collect`;
     $('collectSub').textContent = `${m.code} · Please collect your load`;
-    checkCtx = { type: m.type, number: m.number };
+    checkCtx = { roomId: myBlock, type: m.type, number: m.number };
   } else banner.classList.remove('show');
 
   // machines
@@ -575,10 +575,10 @@ function render() {
     const ctx = { roomId: myBlock, type: m.type, number: m.number };
     const q = (c) => el.querySelector(c);
     if (q('.act-start')) q('.act-start').onclick = () => openStart(m);
-    if (q('.act-collect')) q('.act-collect').onclick = () => openCheck(m);
-    if (q('.act-check')) q('.act-check').onclick = () => openFirstCheck(m, false);
+    if (q('.act-collect')) q('.act-collect').onclick = () => { checkCtx = m; openCheck(m); };
+    if (q('.act-check')) q('.act-check').onclick = () => { checkCtx = m; openFirstCheck(m, false); };
     q('.act-qr').onclick = () => openQr(m);
-    q('.act-empty').onclick = () => openFirstCheck(m, true);
+    q('.act-empty').onclick = () => { checkCtx = m; openFirstCheck(m, true); };
     q('.act-issue').onclick = () => doAction('/api/issue', ctx);
     grid.appendChild(el);
   }
