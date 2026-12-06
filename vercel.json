@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/api/start", "destination": "/api/action" },
+    { "source": "/api/collect", "destination": "/api/action" },
+    { "source": "/api/empty", "destination": "/api/action" },
+    { "source": "/api/issue", "destination": "/api/action" },
+    { "source": "/api/check", "destination": "/api/action" },
+    { "source": "/api/helped", "destination": "/api/action" },
+    { "source": "/api/login", "destination": "/api/action" },
+    { "source": "/api/status", "destination": "/api/status" }
+  ]
+}
