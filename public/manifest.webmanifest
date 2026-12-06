@@ -1,0 +1,13 @@
+{
+  "name": "SpinSpot — KK12 Laundry Board",
+  "short_name": "SpinSpot",
+  "description": "Community-reported washer & dryer status for KK12, Universiti Malaya.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#6d5bd0",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
