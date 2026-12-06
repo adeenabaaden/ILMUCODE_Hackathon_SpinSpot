@@ -65,7 +65,8 @@
     font-size: .86rem; font-weight: 600; color: var(--muted);
   }
   .block-tabs button.active { background: var(--purple); color: #fff; }
-  .user-chip { display: flex; align-items: center; gap: 9px; padding-left: 16px; border-left: 1px solid var(--line); }
+  .user-chip { display: flex; align-items: center; gap: 9px; padding-left: 16px; border-left: 1px solid var(--line); background: none; border-top: none; border-right: none; border-bottom: none; cursor: pointer; }
+  .user-chip:hover .avatar { background: var(--purple); color: #fff; }
   .user-chip .avatar { width: 34px; height: 34px; background: var(--purple-soft); color: var(--purple); border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; }
   .user-chip b { font-size: .88rem; display: block; line-height: 1.15; }
   .user-chip small { color: var(--muted); font-size: .7rem; }
@@ -260,10 +261,10 @@
         </div>
       </div>
       <div class="block-tabs" id="blockTabs"></div>
-      <div class="user-chip">
+      <button class="user-chip" id="profileBtn" title="Your profile">
         <span class="avatar" id="userAvatar">·</span>
         <span><b id="userName">—</b><small id="userRoom">Block C</small></span>
-      </div>
+      </button>
     </div>
   </nav>
 
@@ -436,6 +437,22 @@
   </div>
 </div>
 
+<div class="modal-bg" id="profileModal">
+  <div class="modal">
+    <button class="close-x" data-close>×</button>
+    <div class="kicker">YOUR PROFILE</div>
+    <h3 id="profileTitle">—</h3>
+    <div class="sub">Your details show on cycles you start, so neighbours can contact you.</div>
+    <label style="display:block;font-size:.8rem;font-weight:700;margin-bottom:6px">Name</label>
+    <input id="profileName" maxlength="30" autocomplete="name">
+    <label style="display:block;font-size:.8rem;font-weight:700;margin:14px 0 6px">Phone number</label>
+    <input id="profilePhone" type="tel" maxlength="15" inputmode="numeric" autocomplete="tel">
+    <p style="color:var(--muted);font-size:.74rem;margin-bottom:14px">Used only for the WhatsApp contact link on your running cycles.</p>
+    <button class="btn-main" id="profileSave">Save changes</button>
+    <button class="btn-main" id="logoutBtn" style="background:var(--grey-soft);color:var(--ink);margin-top:10px">Log out</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -479,6 +496,41 @@ $('loginBtn').onclick = async () => {
 $('loginPhone').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('loginName').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPhone').focus(); });
 if (me.name && me.phone) showApp(); else showLogin();
+
+/* ============ Profile modal ============ */
+$('profileBtn').onclick = () => {
+  $('profileTitle').textContent = 'Hi, ' + (me.name || 'there');
+  $('profileName').value = me.name || '';
+  $('profilePhone').value = me.phone || '';
+  openModal('profileModal');
+};
+$('profileSave').onclick = async () => {
+  const name = $('profileName').value.trim();
+  const phone = $('profilePhone').value.trim();
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone }),
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Could not save'); return; }
+    me = { name: data.name, phone: data.phone };
+    localStorage.setItem('spinName', me.name);
+    localStorage.setItem('spinPhone', me.phone);
+    showApp();
+    closeModals();
+    refresh();
+    toast('Profile saved');
+  } catch { toast('Cannot reach the server.'); }
+};
+$('logoutBtn').onclick = () => {
+  me = { name: '', phone: '' };
+  localStorage.removeItem('spinName');
+  localStorage.removeItem('spinPhone');
+  closeModals();
+  showLogin();
+  toast('Logged out');
+};
 
 /* ============ Render ============ */
 const STATUS_LABEL = { available: 'Available', in_use: 'In use', awaiting: 'Awaiting collection', not_checked: 'Not checked' };
