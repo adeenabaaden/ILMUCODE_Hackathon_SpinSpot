@@ -37,13 +37,19 @@ function normalize(s) {
   return s;
 }
 
-const hasRedis = !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+const hasRedis = !!(redisUrl() && redisToken());
+function redisUrl() {
+  return process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
+}
+function redisToken() {
+  return process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+}
 let memState = null;
 
 async function redisCmd(...args) {
-  const base = process.env.UPSTASH_REDIS_REST_URL.replace(/\/$/, '');
+  const base = redisUrl().replace(/\/$/, '');
   const res = await fetch(`${base}/${args.map(encodeURIComponent).join('/')}`,
-    { headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}` } });
+    { headers: { Authorization: `Bearer ${redisToken()}` } });
   if (!res.ok) throw new Error(`Upstash ${res.status}`);
   const data = await res.json();
   return data.result;
