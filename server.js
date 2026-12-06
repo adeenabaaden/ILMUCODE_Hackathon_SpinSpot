@@ -103,7 +103,7 @@ async function api(req, res, pathname) {
           r[key].push({
             id: `${rid}-${key[0]}${i}`, code: machineCode(rid, key, i),
             type: key === 'washers' ? 'washer' : 'dryer', number: i,
-            status: m.status, by: m.by, updatedAt: m.updatedAt,
+            status: m.status, by: m.by, byPhone: m.byPhone || null, updatedAt: m.updatedAt,
             endsAt: m.endsAt, minutesLeft: m.endsAt ? Math.max(0, Math.ceil((m.endsAt - now) / 60000)) : null,
           });
         }
@@ -147,6 +147,7 @@ async function api(req, res, pathname) {
         if (m.status === 'in_use') return json(res, 409, { error: 'Machine already in use' });
         m.status = 'in_use';
         m.by = who;
+        m.byPhone = String(body.byPhone || '').replace(/\D/g, '').slice(0, 15) || null;
         m.startedAt = now;
         m.endsAt = now + CYCLE_MINUTES[type] * 60000;
         m.updatedAt = now;
@@ -156,7 +157,7 @@ async function api(req, res, pathname) {
       case '/api/collect': {
         if (m.status !== 'awaiting' && m.status !== 'in_use') return json(res, 409, { error: 'Nothing to collect' });
         m.status = 'available';
-        m.by = null; m.startedAt = null; m.endsAt = null;
+        m.by = null; m.byPhone = null; m.startedAt = null; m.endsAt = null;
         m.updatedAt = now;
         addLog(code, 'Load collected — confirmed empty');
         break;
@@ -165,14 +166,14 @@ async function api(req, res, pathname) {
         // "It's empty" — mark a not_checked machine as available
         if (m.status === 'in_use') return json(res, 409, { error: 'Machine is running' });
         m.status = 'available';
-        m.by = null; m.startedAt = null; m.endsAt = null;
+        m.by = null; m.byPhone = null; m.startedAt = null; m.endsAt = null;
         m.updatedAt = now;
         addLog(code, 'Confirmed empty');
         break;
       }
       case '/api/issue': {
         m.status = 'not_checked';
-        m.by = null; m.startedAt = null; m.endsAt = null;
+        m.by = null; m.byPhone = null; m.startedAt = null; m.endsAt = null;
         m.updatedAt = now;
         addLog(code, 'Issue reported — status reset');
         break;

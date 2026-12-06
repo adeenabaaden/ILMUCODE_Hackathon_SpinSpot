@@ -43,18 +43,18 @@ module.exports = async (req, res) => {
     }
     case 'collect': {
       if (m.status !== 'awaiting' && m.status !== 'in_use') return json(res, 409, { error: 'Nothing to collect' });
-      m.status = 'available'; m.by = null; m.startedAt = null; m.endsAt = null; m.updatedAt = now;
+      m.status = 'available'; m.by = null; m.byPhone = null; m.startedAt = null; m.endsAt = null; m.updatedAt = now;
       addLog(s, code, 'Load collected — confirmed empty');
       break;
     }
     case 'empty': {
       if (m.status === 'in_use') return json(res, 409, { error: 'Machine is running' });
-      m.status = 'available'; m.by = null; m.startedAt = null; m.endsAt = null; m.updatedAt = now;
+      m.status = 'available'; m.by = null; m.byPhone = null; m.startedAt = null; m.endsAt = null; m.updatedAt = now;
       addLog(s, code, 'Confirmed empty');
       break;
     }
     case 'issue': {
-      m.status = 'not_checked'; m.by = null; m.startedAt = null; m.endsAt = null; m.updatedAt = now;
+      m.status = 'not_checked'; m.by = null; m.byPhone = null; m.startedAt = null; m.endsAt = null; m.updatedAt = now;
       addLog(s, code, 'Issue reported — status reset');
       break;
     }

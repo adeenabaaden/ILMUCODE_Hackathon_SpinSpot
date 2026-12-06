@@ -148,6 +148,8 @@
   .machine h3 { font-size: 1.08rem; }
   .machine .code { color: var(--muted); font-size: .78rem; }
   .machine .desc { color: var(--muted); font-size: .86rem; line-height: 1.5; }
+  .contact-link { color: var(--purple); font-weight: 600; text-decoration: none; font-size: .8rem; }
+  .contact-link:hover { text-decoration: underline; }
   .machine .timer { font-size: 2rem; font-weight: 800; color: var(--purple-dark); font-variant-numeric: tabular-nums; }
   .machine .progress { height: 6px; background: var(--purple-softer); border-radius: 999px; overflow: hidden; }
   .machine .progress i { display: block; height: 100%; background: var(--purple); border-radius: 999px; }
@@ -551,6 +553,12 @@ function render() {
         <div class="progress"><i style="width:${pct}%"></i></div>`;
     }
     let btn = '';
+    // WhatsApp contact link when a cycle owner is known
+    let contactHtml = '';
+    if (m.status === 'in_use' && m.by && m.byPhone) {
+      const intl = m.byPhone.replace(/^0/, '6'); // MY mobile 01x → 601x for wa.me
+      contactHtml = ` <a class="contact-link" href="https://wa.me/${intl}" target="_blank" rel="noopener" title="Message ${m.by} on WhatsApp">contact ${m.by}</a>`;
+    }
     if (m.status === 'in_use') btn = `<button class="btn-main" disabled>Cycle running</button>`;
     else if (m.status === 'awaiting') btn = `<button class="btn-main amber act-collect">Collect &amp; free up</button>`;
     else if (m.status === 'not_checked') btn = `<button class="btn-main act-check">Check this machine</button>`;
@@ -564,7 +572,7 @@ function render() {
         <div class="icon ${m.type}">${m.type === 'washer' ? WASHER_SVG : DRYER_SVG}</div>
         <div><h3>${m.type === 'washer' ? 'Washer' : 'Dryer'} 0${m.number}</h3><div class="code">${m.code} · ${ROOMS[myBlock].short}</div></div>
       </div>
-      <div class="desc">${STATUS_DESC[m.status]}${m.status === 'in_use' && m.by ? ' <b>(' + m.by + ')</b>' : ''}</div>
+      <div class="desc">${STATUS_DESC[m.status]}${m.status === 'in_use' && m.by ? ' <b>(' + m.by + ')</b>' : ''}${contactHtml}</div>
       ${timerHtml}
       <div class="updated">${m.updatedAt ? 'Updated ' + ago(m.updatedAt) : 'No resident updates yet'}</div>
       <div class="actions">${btn}</div>
@@ -634,7 +642,7 @@ function openStart(m) {
   openModal('startModal');
 }
 $('startConfirm').onclick = () => {
-  doAction('/api/start', { roomId: myBlock, type: startCtx.type, number: startCtx.number, by: me.name }, 'Timer started — thanks, ' + me.name + '!');
+  doAction('/api/start', { roomId: myBlock, type: startCtx.type, number: startCtx.number, by: me.name, byPhone: me.phone }, 'Timer started — thanks, ' + me.name + '!');
 };
 function openCheck(m) {
   checkCtx = m;
@@ -656,7 +664,7 @@ $('firstEmpty').onclick = () => {
   doAction('/api/empty', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Thanks — marked as available');
 };
 $('firstBusy').onclick = () => {
-  doAction('/api/check', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number, empty: false, by: me.name }, 'Noted — machine marked in use');
+  doAction('/api/check', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number, empty: false, by: me.name, byPhone: me.phone }, 'Noted — machine marked in use');
 };
 $('btnCollected').onclick = () => {
   if (checkCtx) doAction('/api/collect', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Collected — machine marked available');
