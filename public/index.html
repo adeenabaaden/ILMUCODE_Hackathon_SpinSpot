@@ -76,12 +76,31 @@
     .block-tabs button { padding: 7px 12px; font-size: .8rem; }
   }
 
-  /* Hero (slim) */
-  .hero { background: var(--purple-softer); border: 1px solid var(--line); border-radius: 18px; padding: 30px 36px; margin-top: 24px; }
+  /* Hero (balanced two-column) */
+  .hero {
+    background: var(--purple-softer); border: 1px solid var(--line); border-radius: 18px;
+    margin-top: 24px; padding: 30px 36px; display: flex; align-items: center; gap: 36px;
+  }
+  .hero-text { flex: 1.2; min-width: 0; }
   .hero .eyebrow { color: var(--purple); font-size: .72rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 10px; }
   .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.15; font-weight: 800; }
   .hero h1 .hl { color: var(--purple); }
-  .hero p { color: var(--muted); margin-top: 10px; font-size: .95rem; line-height: 1.55; }
+  .hero p { color: var(--muted); margin-top: 10px; font-size: .95rem; line-height: 1.55; max-width: 34em; }
+  .hero-snap { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .hero-snap .snap {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 12px; text-align: center;
+  }
+  .hero-snap .snap .n { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+  .hero-snap .snap .lbl { font-size: .72rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+  .hero-snap .snap .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-bottom: 6px; }
+  .hero-snap .snap.g .n { color: var(--green); } .hero-snap .snap.g .swatch { background: var(--green); }
+  .hero-snap .snap.p .n { color: var(--purple); } .hero-snap .snap.p .swatch { background: var(--purple); }
+  .hero-snap .snap.a .n { color: var(--amber); } .hero-snap .snap.a .swatch { background: var(--amber); }
+  @media (max-width: 760px) {
+    .hero { flex-direction: column; align-items: stretch; gap: 20px; padding: 26px 24px; }
+    .hero-snap { grid-template-columns: repeat(3, 1fr); }
+  }
 
   /* ============ BOARD (big, clear) ============ */
   .board-section { margin-top: 30px; }
@@ -247,9 +266,16 @@
 
   <div class="container">
     <section class="hero">
-      <div class="eyebrow">LESS WAITING. MORE LIVING.</div>
-      <h1>Laundry day, without the <span class="hl">guesswork.</span></h1>
-      <p>Check a machine before you make the trip. A little coordination, a lot fewer wasted walks.</p>
+      <div class="hero-text">
+        <div class="eyebrow">LESS WAITING. MORE LIVING.</div>
+        <h1>Laundry day, without the <span class="hl">guesswork.</span></h1>
+        <p>Check a machine before you make the trip. A little coordination, a lot fewer wasted walks.</p>
+      </div>
+      <div class="hero-snap" id="heroSnap">
+        <div class="snap g"><span class="swatch"></span><div class="n" id="snapAvail">–</div><div class="lbl">Available now</div></div>
+        <div class="snap p"><span class="swatch"></span><div class="n" id="snapInUse">–</div><div class="lbl">In use</div></div>
+        <div class="snap a"><span class="swatch"></span><div class="n" id="snapCollect">–</div><div class="lbl">To collect</div></div>
+      </div>
     </section>
 
     <div class="collect-banner" id="collectBanner">
@@ -482,6 +508,11 @@ function render() {
   const room = status.rooms[myBlock];
   const all = [...room.washers, ...room.dryers];
   const n = (s) => all.filter(m => m.status === s).length;
+
+  // hero snapshot (current room)
+  $('snapAvail').textContent = n('available');
+  $('snapInUse').textContent = n('in_use');
+  $('snapCollect').textContent = n('awaiting');
 
   // big summary
   $('summary').innerHTML = `
