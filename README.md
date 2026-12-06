@@ -1,35 +1,46 @@
-# KK12 Laundry Board 🧺
+# SpinSpot 🫧 — KK12 Laundry Board
 
-Live washer & dryer status board for Kolej Kediaman 12 (KK12), Universiti Malaya.
-Rooms: Block A, B, C, D — each with 3 washers and 3 dryers.
+Community-reported washer & dryer status board for Kolej Kediaman 12 (KK12),
+Universiti Malaya. Laundry rooms in **Block C** and **Block D**, each with
+3 washers and 3 dryers.
 
-Zero dependencies — just Node.js. State is stored in `data.json`.
+**"Laundry day, without the guesswork."** — check a machine before you make the trip.
 
-## Run it
+## Features
+
+- 4 machine states: **Available / In use (live timer) / Awaiting collection / Not checked**
+- Residents start cycles with a shared timer; finished cycles become "Awaiting collection"
+  and only become Available after someone confirms the drum is empty
+- Room updates feed, type/status filters, "Saved you a trip?" community check-in counter
+- Per-machine QR codes to print and tape beside the machines
+- **Installable PWA** — on your phone: open the site in Chrome → ⋮ → *Install app*
+- Zero dependencies — plain Node.js, state persisted to `data.json`
+
+## Run
 
 ```bash
 node server.js
 ```
 
-Then open http://localhost:3000. The console also prints your PC's WiFi IP
-(e.g. `http://192.168.x.x:3000`) — that's the URL hostel mates on the same WiFi
-should use, and the one to encode in your QR codes.
+- On this PC: http://localhost:3000
+- On your phone (same WiFi): the console prints your LAN IP — open that URL, then
+  "Install app" for the fullscreen app experience.
 
-## How to demo / deploy
+## Machine lifecycle
 
-1. Run the server on your laptop in the laundry room (or any always-on device).
-2. Generate one QR code per room pointing to `http://<wifi-ip>:3000/?room=block-c`
-   (the board currently shows all rooms; QR codes per machine can point to the
-   same link — students just tap their machine).
-3. Tape the laminated QR code next to the machines, drop the link in the block
-   WhatsApp group.
-4. Admin panel at `/admin.html` to force-free a machine someone abandoned.
+1. **Not checked** — nobody has confirmed status; anyone at the machine can report it.
+2. **In use** — a resident starts a cycle (washer 45 min / dryer 60 min); a live
+   countdown is shared with everyone.
+3. **Awaiting collection** — the timer ended, but clothes may still be inside.
+4. **Available** — someone physically confirmed the drum is empty.
 
-## Config
+Cycles auto-advance when their timer ends, so the board self-corrects.
 
-Edit the top of `server.js`:
-- `ROOMS` — room names and machine counts.
-- `CYCLE_MINUTES` — washer (45) and dryer (60) durations.
+## Notes
 
-Cycles auto-expire when their timer ends, so the board self-corrects even if
-nobody cancels.
+- Statuses are community-reported, not sensor data — the board doesn't reserve
+  machines or take payment.
+- Admin panel at `/admin.html` to force-correct a machine someone abandoned.
+- Deploy for 24/7 access on any Node host (Render/Railway/fly.io); set `PORT` as needed.
+
+Built for the ILMUcode Jom Bina hackathon.
