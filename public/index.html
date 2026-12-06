@@ -556,7 +556,7 @@ function render() {
     // WhatsApp contact link when a cycle owner is known
     let contactHtml = '';
     if (m.status === 'in_use' && m.by && m.byPhone) {
-      const intl = m.byPhone.replace(/^0/, '6'); // MY mobile 01x → 601x for wa.me
+      const intl = m.byPhone.replace(/^0/, '60'); // MY mobile 01x → +60 1x for wa.me
       contactHtml = ` <a class="contact-link" href="https://wa.me/${intl}" target="_blank" rel="noopener" title="Message ${m.by} on WhatsApp">contact ${m.by}</a>`;
     }
     if (m.status === 'in_use') btn = `<button class="btn-main" disabled>Cycle running</button>`;
