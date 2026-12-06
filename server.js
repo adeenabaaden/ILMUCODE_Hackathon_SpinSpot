@@ -34,15 +34,16 @@ function loadState() {
     }
     s.log = s.log || [];
     s.helped = s.helped || 0;
+    s.users = s.users || {};
     return s;
   } catch {
-    const s = { log: [], helped: 0 };
+    const fresh = { log: [], helped: 0, users: {} };
     for (const rid of Object.keys(ROOMS)) {
-      s[rid] = { washers: {}, dryers: {} };
-      for (let i = 1; i <= 3; i++) s[rid].washers[i] = freshMachine();
-      for (let i = 1; i <= 3; i++) s[rid].dryers[i] = freshMachine();
+      fresh[rid] = { washers: {}, dryers: {} };
+      for (let i = 1; i <= 3; i++) fresh[rid].washers[i] = freshMachine();
+      for (let i = 1; i <= 3; i++) fresh[rid].dryers[i] = freshMachine();
     }
-    return s;
+    return fresh;
   }
 }
 let state = loadState();
@@ -120,6 +121,16 @@ async function api(req, res, pathname) {
       state.helped++;
       saveState();
       return json(res, 200, { ok: true, helped: state.helped });
+    }
+
+    if (pathname === '/api/login') {
+      const phone = String(body.phone || '').replace(/\D/g, '');
+      const name = String(body.name || '').trim().slice(0, 30);
+      if (!name) return json(res, 400, { error: 'Please enter your name' });
+      if (phone.length < 9) return json(res, 400, { error: 'Please enter a valid phone number' });
+      state.users[phone] = { name, at: Date.now() };
+      saveState();
+      return json(res, 200, { ok: true, name, phone });
     }
 
     const room = ROOMS[roomId];

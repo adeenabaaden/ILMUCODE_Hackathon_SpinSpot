@@ -10,336 +10,355 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <style>
   :root {
-    --purple: #6d5bd0; --purple-dark: #5b49bd; --purple-soft: #ece9fb; --purple-softer: #f4f2fd;
-    --ink: #23223a; --muted: #6f6d87; --line: #e7e5f2; --bg: #fafafa;
-    --green: #1a9e5c; --green-soft: #e3f4ea; --amber: #d99a2b; --amber-soft: #fbf1de;
-    --red: #cf4d3f; --card: #ffffff;
+    --purple: #6d5bd0; --purple-dark: #5b49bd; --purple-soft: #ece9fb; --purple-softer: #f6f4fd;
+    --ink: #26243c; --muted: #6f6d87; --line: #e8e6f1; --bg: #fafafa;
+    --green: #1a9e5c; --green-soft: #e4f3ea;
+    --amber: #c98f2e; --amber-soft: #f8efdd;
+    --grey-soft: #efeff4;
+    --card: #ffffff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
-  body {
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); min-height: 100vh;
-  }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
   .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  button { font: inherit; cursor: pointer; }
+  input, select { font: inherit; }
 
-  /* Nav */
+  /* ============ LOGIN ============ */
+  #loginScreen {
+    min-height: 100vh; display: none; align-items: center; justify-content: center;
+    background: linear-gradient(170deg, var(--purple-softer) 0%, #fafafa 70%); padding: 20px;
+  }
+  #loginScreen.show { display: flex; }
+  .login-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 40px 34px; width: 100%; max-width: 400px; }
+  .login-brand { text-align: center; margin-bottom: 26px; }
+  .login-brand .mark { width: 52px; height: 52px; background: var(--purple); border-radius: 14px; display: inline-grid; place-items: center; margin-bottom: 12px; }
+  .login-brand h1 { font-size: 1.5rem; font-weight: 800; }
+  .login-brand h1 span { color: var(--purple); }
+  .login-brand p { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  .login-card label { display: block; font-size: .8rem; font-weight: 700; margin: 14px 0 6px; }
+  .login-card input {
+    width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 10px;
+    font-size: .98rem; background: #fff; color: var(--ink); outline: none;
+  }
+  .login-card input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-soft); }
+  .login-card .btn { width: 100%; margin-top: 22px; padding: 14px; }
+  .login-card .fineprint { color: var(--muted); font-size: .72rem; text-align: center; margin-top: 14px; line-height: 1.5; }
+  .login-err { color: var(--red, #cf4d3f); font-size: .82rem; margin-top: 10px; min-height: 18px; text-align: center; }
+
+  /* ============ APP ============ */
+  #app { display: none; }
+  #app.show { display: block; }
+
   nav { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
   .nav-inner { display: flex; align-items: center; gap: 26px; height: 64px; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-icon { width: 40px; height: 40px; background: var(--purple); border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 20px; }
+  .brand-icon { width: 40px; height: 40px; background: var(--purple); border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 18px; }
   .brand-name { font-size: 1.3rem; font-weight: 800; }
   .brand-name span { color: var(--purple); }
   .brand-sub { font-size: .62rem; letter-spacing: .14em; color: var(--muted); font-weight: 700; }
-  .nav-links { display: flex; gap: 4px; height: 100%; }
-  .nav-links a {
-    display: flex; align-items: center; padding: 0 16px; text-decoration: none;
-    color: var(--ink); font-weight: 600; font-size: .92rem; border-bottom: 3px solid transparent;
-  }
-  .nav-links a.active { color: var(--purple); border-bottom-color: var(--purple); }
-  .block-pick { margin-left: auto; display: flex; align-items: center; gap: 10px; cursor: pointer; background: none; border: none; font: inherit; }
-  .block-pick .avatar { width: 34px; height: 34px; background: var(--purple-soft); color: var(--purple); border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; }
-  .block-pick small { display: block; color: var(--muted); font-size: .68rem; }
-  .block-pick b { font-size: .9rem; }
 
-  /* Hero */
-  .hero { background: var(--purple-softer); border: 1px solid var(--line); border-radius: 18px; padding: 40px; margin-top: 24px; position: relative; overflow: hidden; }
-  .hero .eyebrow { color: var(--purple); font-size: .74rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 14px; }
-  .hero h1 { font-size: clamp(1.8rem, 4.5vw, 2.9rem); line-height: 1.12; font-weight: 800; }
+  /* Block tabs — in the header, right side */
+  .block-tabs { margin-left: auto; display: flex; background: var(--purple-softer); border-radius: 999px; padding: 4px; }
+  .block-tabs button {
+    border: none; background: none; padding: 8px 18px; border-radius: 999px;
+    font-size: .86rem; font-weight: 600; color: var(--muted);
+  }
+  .block-tabs button.active { background: var(--purple); color: #fff; }
+  .user-chip { display: flex; align-items: center; gap: 9px; padding-left: 16px; border-left: 1px solid var(--line); }
+  .user-chip .avatar { width: 34px; height: 34px; background: var(--purple-soft); color: var(--purple); border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; }
+  .user-chip b { font-size: .88rem; display: block; line-height: 1.15; }
+  .user-chip small { color: var(--muted); font-size: .7rem; }
+  @media (max-width: 760px) {
+    .nav-inner { gap: 12px; }
+    .brand-sub { display: none; }
+    .user-chip small, .user-chip b { display: none; }
+    .block-tabs button { padding: 7px 12px; font-size: .8rem; }
+  }
+
+  /* Hero (slim) */
+  .hero { background: var(--purple-softer); border: 1px solid var(--line); border-radius: 18px; padding: 30px 36px; margin-top: 24px; }
+  .hero .eyebrow { color: var(--purple); font-size: .72rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 10px; }
+  .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.15; font-weight: 800; }
   .hero h1 .hl { color: var(--purple); }
-  .hero p { color: var(--muted); margin-top: 14px; font-size: .98rem; line-height: 1.55; }
-  .hero .loc { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--muted); font-size: .85rem; }
-  .hero-art { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); text-align: center; }
-  @media (max-width: 860px) { .hero-art { display: none; } .hero { padding: 28px 24px; } }
+  .hero p { color: var(--muted); margin-top: 10px; font-size: .95rem; line-height: 1.55; }
 
-  /* Location picker row */
-  .loc-row { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 20px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .loc-row .label { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
-  .loc-row .label .pin { width: 38px; height: 38px; background: var(--purple-soft); color: var(--purple); border-radius: 10px; display: grid; place-items: center; font-size: 18px; }
-  .loc-row .label small { color: var(--muted); font-size: .68rem; letter-spacing: .1em; font-weight: 700; }
-  .loc-row .label b { font-size: .92rem; }
-  .room-chip {
-    border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 18px;
-    cursor: pointer; font: inherit; text-align: left;
-  }
-  .room-chip b { display: block; font-size: .92rem; }
-  .room-chip small { color: var(--muted); font-size: .74rem; }
-  .room-chip.active { border-color: var(--purple); background: var(--purple-soft); }
-  .room-chip.active b, .room-chip.active small { color: var(--purple-dark); }
-  .loc-row .refresh-info { margin-left: auto; color: var(--muted); font-size: .8rem; display: flex; align-items: center; gap: 7px; }
-  .dot-live { width: 8px; height: 8px; background: var(--purple); border-radius: 50%; display: inline-block; }
+  /* ============ BOARD (big, clear) ============ */
+  .board-section { margin-top: 30px; }
+  .room-head { display: flex; align-items: flex-start; gap: 12px; }
+  .room-head h2 { font-size: 1.8rem; font-weight: 800; }
+  .room-head p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
 
-  /* Layout */
-  .board { display: grid; grid-template-columns: 1fr 320px; gap: 24px; margin-top: 26px; }
-  @media (max-width: 920px) { .board { grid-template-columns: 1fr; } }
-  .room-head h2 { font-size: 1.55rem; font-weight: 800; }
-  .room-head p { color: var(--muted); font-size: .9rem; margin-top: 4px; }
-  .counts { display: flex; gap: 18px; margin-top: 12px; font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
-  .counts b { font-size: 1rem; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-  .dot.g { background: var(--green); } .dot.p { background: var(--purple); } .dot.a { background: var(--amber); } .dot.n { background: #b9b7c9; }
+  /* big status summary strip */
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  @media (max-width: 700px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+  .sum-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 12px; }
+  .sum-card .n { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+  .sum-card .lbl { font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .sum-card .swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .sum-card.available .swatch { background: var(--green); } .sum-card.available .n { color: var(--green); }
+  .sum-card.inuse .swatch { background: var(--purple); } .sum-card.inuse .n { color: var(--purple); }
+  .sum-card.collect .swatch { background: var(--amber); } .sum-card.collect .n { color: var(--amber); }
+  .sum-card.unchecked .swatch { background: #b9b7c9; } .sum-card.unchecked .n { color: #8b899d; }
 
-  /* Filters */
-  .filters { display: flex; background: #f1f0f7; border-radius: 12px; padding: 4px; margin-top: 14px; }
-  .filters button { flex: 1; border: none; background: none; padding: 10px; border-radius: 9px; font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; color: var(--muted); }
+  .filters-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .filters { display: flex; background: #f1f0f7; border-radius: 12px; padding: 4px; }
+  .filters button { border: none; background: none; padding: 9px 18px; border-radius: 9px; font-weight: 600; font-size: .88rem; color: var(--muted); }
   .filters button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .status-filter { width: 100%; margin-top: 10px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: .88rem; color: var(--muted); background: #fff; }
+  .status-filter { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: .88rem; color: var(--muted); background: #fff; margin-left: auto; }
 
-  /* Machine cards */
-  .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 16px; }
-  .machine { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .machine .top { display: flex; align-items: center; gap: 10px; }
-  .badge { font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
-  .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  /* machine cards — larger, softer */
+  .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 18px; }
+  .machine { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow .15s; }
+  .machine:hover { box-shadow: 0 4px 14px rgba(38,36,60,.06); }
+  .machine.is-available { border-top: 3px solid var(--green); }
+  .machine.is-in_use { border-top: 3px solid var(--purple); }
+  .machine.is-awaiting { border-top: 3px solid var(--amber); }
+  .machine.is-not_checked { border-top: 3px solid #c5c3d4; }
+  .machine .top-row { display: flex; align-items: center; justify-content: space-between; }
+  .badge { font-size: .74rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
   .badge.available { background: var(--green-soft); color: var(--green); }
   .badge.in_use { background: var(--purple-soft); color: var(--purple-dark); }
   .badge.awaiting { background: var(--amber-soft); color: var(--amber); }
-  .badge.not_checked { background: #efeff4; color: var(--muted); }
-  .machine .icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
-  .machine .icon.washer { background: var(--purple-soft); }
-  .machine .icon.dryer { background: var(--amber-soft); }
-  .machine h3 { font-size: 1.02rem; }
-  .machine .code { color: var(--muted); font-size: .76rem; }
-  .machine .desc { color: var(--muted); font-size: .84rem; display: flex; gap: 7px; align-items: flex-start; line-height: 1.45; }
-  .machine .timer { font-size: 1.5rem; font-weight: 800; color: var(--purple-dark); font-variant-numeric: tabular-nums; }
-  .machine .updated { color: var(--muted); font-size: .74rem; }
-  .machine .actions { display: flex; gap: 8px; margin-top: auto; }
-  .btn-main {
-    flex: 1; background: var(--purple); color: #fff; border: none; border-radius: 10px;
-    padding: 12px; font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer;
-  }
+  .badge.not_checked { background: var(--grey-soft); color: var(--muted); }
+  .machine .head { display: flex; align-items: center; gap: 12px; }
+  .machine .icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .machine .icon svg { width: 24px; height: 24px; }
+  .machine .icon.washer { background: var(--purple-soft); color: var(--purple); }
+  .machine .icon.dryer { background: var(--amber-soft); color: var(--amber); }
+  .machine h3 { font-size: 1.08rem; }
+  .machine .code { color: var(--muted); font-size: .78rem; }
+  .machine .desc { color: var(--muted); font-size: .86rem; line-height: 1.5; }
+  .machine .timer { font-size: 2rem; font-weight: 800; color: var(--purple-dark); font-variant-numeric: tabular-nums; }
+  .machine .progress { height: 6px; background: var(--purple-softer); border-radius: 999px; overflow: hidden; }
+  .machine .progress i { display: block; height: 100%; background: var(--purple); border-radius: 999px; }
+  .machine .updated { color: var(--muted); font-size: .76rem; }
+  .machine .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .btn-main { flex: 1; background: var(--purple); color: #fff; border: none; border-radius: 10px; padding: 13px; font-weight: 700; font-size: .92rem; }
   .btn-main:hover { background: var(--purple-dark); }
-  .btn-main:disabled { background: #c9c5e8; cursor: not-allowed; }
-  .btn-qr { width: 46px; border: 1px solid var(--line); background: #fff; border-radius: 10px; cursor: pointer; font-size: 18px; display: grid; place-items: center; }
-  .machine .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; }
-  .machine .foot button, .machine .foot .spacer { background: none; border: none; font: inherit; font-size: .8rem; color: var(--muted); cursor: pointer; }
+  .btn-main:disabled { background: #cbc7e8; cursor: not-allowed; }
+  .btn-main.green { background: var(--green); } .btn-main.green:hover { background: #158450; }
+  .btn-main.amber { background: var(--amber); } .btn-main.amber:hover { background: #b07f26; }
+  .btn-qr { width: 48px; border: 1px solid var(--line); background: #fff; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+  .btn-qr svg { width: 20px; height: 20px; }
+  .machine .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 11px; }
+  .machine .foot button { background: none; border: none; font-size: .82rem; color: var(--muted); }
   .machine .foot button:hover { color: var(--ink); }
 
-  /* Sidebar */
+  /* sidebar */
+  .board { display: grid; grid-template-columns: 1fr 320px; gap: 24px; margin-top: 26px; }
+  @media (max-width: 920px) { .board { grid-template-columns: 1fr; } }
   .side { display: flex; flex-direction: column; gap: 16px; }
   .notice-card { background: var(--green-soft); border-radius: 16px; padding: 20px; }
-  .notice-card .ic { width: 40px; height: 40px; background: #fff; border-radius: 10px; display: grid; place-items: center; font-size: 20px; margin-bottom: 10px; }
   .notice-card h4 { color: var(--green); font-size: .72rem; letter-spacing: .14em; }
-  .notice-card .big { font-size: 1.25rem; font-weight: 800; color: #14532d; margin-top: 6px; line-height: 1.3; }
+  .notice-card .big { font-size: 1.22rem; font-weight: 800; color: #14532d; margin-top: 6px; line-height: 1.3; }
   .notice-card p { color: #2f6b4f; font-size: .86rem; margin-top: 8px; line-height: 1.5; }
   .notice-card .alt { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(0,0,0,.08); margin-top: 14px; padding-top: 12px; }
+  .notice-card .alt button { background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; font-size: .84rem; }
   .log-card, .help-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-  .log-card h4, .help-card h4 { font-size: 1rem; margin-bottom: 10px; }
+  .log-card h4 { font-size: 1rem; margin-bottom: 10px; }
   .log-item { display: flex; gap: 10px; padding: 7px 0; font-size: .82rem; align-items: flex-start; }
-  .log-item .dot { margin-top: 5px; }
+  .log-item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; }
   .log-item .what b { font-size: .8rem; }
   .log-item .what div { color: var(--muted); }
   .log-item time { margin-left: auto; color: var(--muted); font-size: .72rem; white-space: nowrap; }
   .help-card { text-align: center; border-style: dashed; }
-  .help-card .heart { font-size: 22px; color: var(--purple); }
   .help-card p { color: var(--muted); font-size: .84rem; margin: 8px 0 12px; line-height: 1.5; }
-  .help-card button { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--purple); background: #fff; color: var(--purple); font: inherit; font-weight: 700; cursor: pointer; }
+  .help-card button { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--purple); background: #fff; color: var(--purple); font-weight: 700; }
   .help-card small { color: var(--muted); font-size: .72rem; display: block; margin-top: 8px; }
 
-  /* Collection banner */
-  .collect-banner {
-    background: var(--purple-soft); border: 1px solid #d8d2f3; border-radius: 14px;
-    padding: 16px 20px; margin-top: 20px; display: none; align-items: center; gap: 14px;
-  }
+  /* collect banner */
+  .collect-banner { background: var(--purple-soft); border: 1px solid #d8d2f3; border-radius: 14px; padding: 16px 20px; margin-top: 20px; display: none; align-items: center; gap: 14px; }
   .collect-banner.show { display: flex; }
-  .collect-banner .ic { width: 42px; height: 42px; background: #fff; border-radius: 10px; display: grid; place-items: center; font-size: 20px; }
   .collect-banner b { color: var(--purple-dark); }
   .collect-banner small { display: block; color: var(--muted); }
   .collect-banner .btn-main { flex: none; padding: 10px 18px; }
 
-  /* How it works */
-  .how { margin-top: 40px; border-top: 1px solid var(--line); padding: 26px 0; }
+  .disclaimer { display: flex; gap: 10px; color: var(--muted); font-size: .8rem; margin-top: 30px; line-height: 1.55; }
+  .how { margin-top: 36px; border-top: 1px solid var(--line); padding: 26px 0 0; }
   .how .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; margin-top: 18px; }
-  .how .step { display: flex; gap: 12px; }
-  .how .step .ic { width: 40px; height: 40px; background: var(--purple-soft); border-radius: 10px; display: grid; place-items: center; font-size: 18px; flex: none; }
   .how .step b { font-size: .95rem; }
   .how .step p { color: var(--muted); font-size: .82rem; margin-top: 4px; line-height: 1.5; }
-  .disclaimer { display: flex; gap: 10px; color: var(--muted); font-size: .8rem; margin-top: 30px; line-height: 1.55; }
-
+  .how .step .num { color: var(--purple); font-weight: 800; font-size: .8rem; letter-spacing: .1em; }
   footer { display: flex; align-items: center; gap: 20px; padding: 26px 0 40px; color: var(--muted); font-size: .82rem; flex-wrap: wrap; }
-  footer .brand-name { font-size: 1.05rem; }
-  footer a { color: var(--muted); }
 
-  /* Modals */
-  .modal-bg { position: fixed; inset: 0; background: rgba(35,34,58,.45); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+  /* modals */
+  .modal-bg { position: fixed; inset: 0; background: rgba(38,36,60,.45); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
   .modal-bg.open { display: flex; }
   .modal { background: #fff; border-radius: 18px; padding: 26px; width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto; }
   .modal .kicker { color: var(--purple); font-size: .7rem; font-weight: 800; letter-spacing: .14em; }
-  .modal h3 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .modal h3 { font-size: 1.45rem; margin: 8px 0 4px; }
   .modal .sub { color: var(--muted); font-size: .82rem; margin-bottom: 14px; }
   .modal p.body { font-size: .92rem; line-height: 1.6; margin-bottom: 14px; }
   .modal .callout { background: var(--purple-softer); border-radius: 10px; padding: 12px 14px; font-size: .82rem; color: var(--muted); margin-bottom: 16px; }
-  .modal input, .modal select {
-    width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
-    font: inherit; font-size: .95rem; margin-bottom: 12px; background: #fff; color: var(--ink);
-  }
+  .modal input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .95rem; margin-bottom: 12px; }
   .modal .btn-main { width: 100%; padding: 14px; font-size: .98rem; }
-  .modal .close-x { float: right; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+  .modal .close-x { float: right; background: none; border: none; font-size: 20px; color: var(--muted); }
   .modal ol { padding-left: 20px; display: grid; gap: 12px; font-size: .92rem; line-height: 1.55; margin-bottom: 16px; }
 
-  /* QR overlay */
-  #qrBox { text-align: center; }
-  #qrBox canvas { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; }
-
-  .install-hint { background: var(--purple-softer); border: 1px dashed #c9c2ec; border-radius: 12px; padding: 10px 14px; font-size: .8rem; color: var(--muted); margin-top: 20px; }
-
+  #qrImg { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; background: #fff; }
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 10px; font-size: .86rem; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 60; max-width: 92vw; }
   .toast.show { opacity: 1; }
+  .install-hint { background: var(--purple-softer); border: 1px dashed #c9c2ec; border-radius: 12px; padding: 10px 14px; font-size: .8rem; color: var(--muted); margin-top: 20px; }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-inner">
-    <div class="brand">
-      <div class="brand-icon">🫧</div>
-      <div>
-        <div class="brand-name">spin<span>spot</span></div>
-        <div class="brand-sub">KK12 LAUNDRY BOARD</div>
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>
       </div>
+      <h1>spin<span>spot</span></h1>
+      <p>KK12 Laundry Board</p>
     </div>
-    <div class="nav-links">
-      <a href="#" class="active" id="navLive">Live board</a>
-      <a href="#how" id="navHow">How it works</a>
-    </div>
-    <button class="block-pick" id="blockPick">
-      <span class="avatar" id="blockAvatar">C</span>
-      <span><small>Your block</small><b id="blockName">Block C</b></span>
-      <span style="color:var(--muted);font-size:.7rem">▼</span>
-    </button>
+    <label for="loginName">Your name</label>
+    <input id="loginName" placeholder="e.g. Adeen" maxlength="30" autocomplete="name">
+    <label for="loginPhone">Phone number</label>
+    <input id="loginPhone" type="tel" placeholder="e.g. 0123456789" maxlength="15" inputmode="numeric" autocomplete="tel">
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn-main" id="loginBtn">Enter the board</button>
+    <p class="fineprint">No password needed — your name shows on cycles you start so neighbours know who to ask.</p>
   </div>
-</nav>
-
-<div class="container">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="eyebrow">• LESS WAITING. MORE LIVING.</div>
-    <h1>Laundry day,<br>without the <span class="hl">guesswork.</span></h1>
-    <p>Check a machine before you make the trip.<br>A little coordination. A lot fewer wasted walks.</p>
-    <div class="loc">📍 Kolej Kediaman 12 &nbsp;|&nbsp; Made for your daily spin</div>
-    <div class="hero-art">
-      <div style="font-size:5rem; letter-spacing:6px">🌀 🌡️</div>
-      <div style="background:#fff;border-radius:10px;padding:8px 14px;display:inline-block;font-size:.8rem;color:var(--green);font-weight:700;margin-top:8px;box-shadow:0 2px 8px rgba(0,0,0,.06)">✓ Check first. Wash smarter.</div>
-    </div>
-  </section>
-
-  <!-- LOCATION PICKER -->
-  <section class="loc-row">
-    <div class="label">
-      <span class="pin">📍</span>
-      <span><small>LAUNDRY LOCATION</small><b>Where are you washing?</b></span>
-    </div>
-    <div id="roomChips" style="display:flex;gap:10px;flex-wrap:wrap"></div>
-    <div class="refresh-info"><span class="dot-live"></span> Updates every 10 seconds</div>
-  </section>
-
-  <!-- COLLECT BANNER -->
-  <div class="collect-banner" id="collectBanner">
-    <div class="ic">🫧</div>
-    <div style="flex:1">
-      <b id="collectTitle">Your washer is ready to collect</b>
-      <small id="collectSub">Please collect your load</small>
-    </div>
-    <button class="btn-main" id="btnCollected">I've collected it</button>
-  </div>
-
-  <!-- BOARD -->
-  <div class="board">
-    <main>
-      <div class="room-head" style="display:flex;align-items:flex-start;gap:12px">
-        <div style="flex:1">
-          <h2 id="roomTitle">Block C laundry room</h2>
-          <p>Six machines. One less thing to worry about.</p>
-        </div>
-        <button class="btn-qr" id="btnRefresh" title="Refresh" style="width:42px;height:42px">🔄</button>
-      </div>
-      <div class="counts" id="counts"></div>
-      <div class="filters">
-        <button class="active" data-f="all">All machines</button>
-        <button data-f="washer">🌀 Washers</button>
-        <button data-f="dryer">♨️ Dryers</button>
-      </div>
-      <select class="status-filter" id="statusFilter">
-        <option value="all">All statuses</option>
-        <option value="available">Available</option>
-        <option value="in_use">In use</option>
-        <option value="awaiting">Awaiting collection</option>
-        <option value="not_checked">Not checked</option>
-      </select>
-      <div class="machines" id="machines"></div>
-
-      <div class="disclaimer">
-        <span>ⓘ</span>
-        <span><b>Powered by neighbours, not sensors.</b> Statuses are community-reported. Timers are estimates; check the machine before starting.</span>
-      </div>
-
-      <!-- HOW IT WORKS -->
-      <div class="how" id="how">
-        <h2 style="font-size:1.4rem">How it works</h2>
-        <div class="steps">
-          <div class="step"><div class="ic">🔳</div><div><b>Scan at the machine</b><p>Every machine has its own shareable QR.</p></div></div>
-          <div class="step"><div class="ic">🕒</div><div><b>Start your timer</b><p>Match the duration on the actual machine.</p></div></div>
-          <div class="step"><div class="ic">✅</div><div><b>Collect &amp; update</b><p>Leave the next person a little less waiting.</p></div></div>
-        </div>
-      </div>
-    </main>
-
-    <!-- SIDEBAR -->
-    <aside class="side">
-      <div class="notice-card">
-        <div class="ic">🕒</div>
-        <h4>A LITTLE HEADS-UP</h4>
-        <div class="big" id="headsUp">Your next load can start here.</div>
-        <p id="headsUpSub">Check the cards and pick your next spin.</p>
-        <div class="alt" id="headsUpAlt" style="display:none">
-          <div><small style="color:#2f6b4f">Try the other room</small><br><b style="font-size:.9rem" id="altRoom">—</b></div>
-          <button class="btn-main" id="btnAltView" style="padding:8px 14px">View</button>
-        </div>
-      </div>
-      <div class="log-card">
-        <h4>Room updates</h4>
-        <div id="logList"></div>
-      </div>
-      <div class="help-card">
-        <div class="heart">♡</div>
-        <h4>Saved you a trip?</h4>
-        <p>Help us see whether this little board makes a difference.</p>
-        <button id="btnHelped">Yes, this helped me</button>
-        <small id="helpedCount">0 helpful check-ins · self-reported</small>
-      </div>
-    </aside>
-  </div>
-
-  <div class="install-hint" id="installHint" style="display:none">
-    📱 <b>Install on your phone:</b> open this page in Chrome on your phone (same WiFi), tap <b>⋮ → Install app / Add to Home screen</b>. It becomes an app icon with fullscreen, no browser bars.
-  </div>
-
-  <footer>
-    <span class="brand-name">spin<span style="color:var(--purple)">spot</span></span>
-    <span style="margin-left:auto"></span>
-    <span>Built for KK12 residents</span>
-    <span>✦ Community pilot</span>
-    <a href="#" id="aboutLink">About this board</a>
-  </footer>
 </div>
 
-<!-- START MODAL -->
+<!-- ============ APP ============ -->
+<div id="app">
+  <nav>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">spin<span>spot</span></div>
+          <div class="brand-sub">KK12 LAUNDRY BOARD</div>
+        </div>
+      </div>
+      <div class="block-tabs" id="blockTabs"></div>
+      <div class="user-chip">
+        <span class="avatar" id="userAvatar">·</span>
+        <span><b id="userName">—</b><small id="userRoom">Block C</small></span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="hero">
+      <div class="eyebrow">LESS WAITING. MORE LIVING.</div>
+      <h1>Laundry day, without the <span class="hl">guesswork.</span></h1>
+      <p>Check a machine before you make the trip. A little coordination, a lot fewer wasted walks.</p>
+    </section>
+
+    <div class="collect-banner" id="collectBanner">
+      <div style="flex:1">
+        <b id="collectTitle">Ready to collect</b>
+        <small id="collectSub">Please collect your load</small>
+      </div>
+      <button class="btn-main" id="btnCollected">I've collected it</button>
+    </div>
+
+    <div class="board">
+      <main>
+        <div class="board-section">
+          <div class="room-head">
+            <div style="flex:1">
+              <h2 id="roomTitle">Block C laundry room</h2>
+              <p>Six machines. One less thing to worry about.</p>
+            </div>
+            <button class="btn-qr" id="btnRefresh" title="Refresh" style="width:42px;height:42px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
+
+          <div class="summary" id="summary"></div>
+
+          <div class="filters-row">
+            <div class="filters">
+              <button class="active" data-f="all">All machines</button>
+              <button data-f="washer">Washers</button>
+              <button data-f="dryer">Dryers</button>
+            </div>
+            <select class="status-filter" id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="available">Available</option>
+              <option value="in_use">In use</option>
+              <option value="awaiting">Awaiting collection</option>
+              <option value="not_checked">Not checked</option>
+            </select>
+          </div>
+
+          <div class="machines" id="machines"></div>
+        </div>
+
+        <div class="disclaimer">
+          <span>ⓘ</span>
+          <span><b>Powered by neighbours, not sensors.</b> Statuses are community-reported. Timers are estimates; check the machine before starting.</span>
+        </div>
+
+        <div class="how" id="how">
+          <h2 style="font-size:1.4rem">How it works</h2>
+          <div class="steps">
+            <div class="step"><div class="num">STEP 1</div><b>Scan at the machine</b><p>Every machine has its own shareable QR code.</p></div>
+            <div class="step"><div class="num">STEP 2</div><b>Start your timer</b><p>Match the duration shown on the actual machine.</p></div>
+            <div class="step"><div class="num">STEP 3</div><b>Collect &amp; update</b><p>Leave the next person a little less waiting.</p></div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="side">
+        <div class="notice-card">
+          <h4>A LITTLE HEADS-UP</h4>
+          <div class="big" id="headsUp">—</div>
+          <p id="headsUpSub"></p>
+          <div class="alt" id="headsUpAlt" style="display:none">
+            <div><small style="color:#2f6b4f">Try the other room</small><br><b style="font-size:.9rem" id="altRoom">—</b></div>
+            <button id="btnAltView">View</button>
+          </div>
+        </div>
+        <div class="log-card">
+          <h4>Room updates</h4>
+          <div id="logList"></div>
+        </div>
+        <div class="help-card">
+          <h4>Saved you a trip?</h4>
+          <p>Help us see whether this little board makes a difference.</p>
+          <button id="btnHelped">Yes, this helped me</button>
+          <small id="helpedCount">0 helpful check-ins · self-reported</small>
+        </div>
+      </aside>
+    </div>
+
+    <div class="install-hint" id="installHint" style="display:none">
+      On your phone: open this page in Chrome, tap menu → <b>Install app</b> for the fullscreen experience.
+    </div>
+
+    <footer>
+      <span style="font-weight:800">spin<span style="color:var(--purple)">spot</span></span>
+      <span style="margin-left:auto"></span>
+      <span>Built for KK12 residents</span>
+      <a href="#" id="aboutLink" style="color:var(--muted)">About this board</a>
+    </footer>
+  </div>
+</div>
+
+<!-- modals -->
 <div class="modal-bg" id="startModal">
   <div class="modal">
-    <button class="close-x" data-close>✕</button>
+    <button class="close-x" data-close>×</button>
     <div class="kicker" id="startKicker">BLOCK C LAUNDRY ROOM</div>
     <h3>Start a cycle?</h3>
     <div class="sub" id="startSub">C-W1 · Washer</div>
-    <p class="body">Start the machine as usual, then start the timer here so neighbours can see it's running. Duration is an estimate.</p>
-    <input id="startName" placeholder="Your name / room (optional)" maxlength="20">
+    <p class="body">Start the machine as usual, then start the timer here so neighbours can see it's running.</p>
     <button class="btn-main" id="startConfirm">Start the timer</button>
   </div>
 </div>
 
-<!-- EMPTY CHECK MODAL -->
 <div class="modal-bg" id="checkModal">
   <div class="modal">
-    <button class="close-x" data-close>✕</button>
+    <button class="close-x" data-close>×</button>
     <div class="kicker" id="checkKicker">BLOCK C LAUNDRY ROOM</div>
     <h3>Is the machine empty?</h3>
     <div class="sub" id="checkSub">C-W1 · Awaiting collection</div>
@@ -349,121 +368,129 @@
   </div>
 </div>
 
-<!-- FIRST-CHECK MODAL -->
 <div class="modal-bg" id="firstModal">
   <div class="modal">
-    <button class="close-x" data-close>✕</button>
+    <button class="close-x" data-close>×</button>
     <div class="kicker" id="firstKicker">BLOCK C LAUNDRY ROOM</div>
     <h3 id="firstTitle">Be the first to check</h3>
     <div class="sub" id="firstSub">C-W2 · Not checked</div>
     <p class="body">Nobody has confirmed this machine's status yet. If you're at the machine, tell your neighbours what you see.</p>
-    <button class="btn-main" id="firstEmpty" style="background:var(--green);margin-bottom:10px">✓ It's empty and available</button>
-    <button class="btn-main" id="firstBusy" style="background:#efeff4;color:var(--ink)">✕ It's occupied / out of order</button>
+    <button class="btn-main green" id="firstEmpty" style="margin-bottom:10px">It's empty and available</button>
+    <button class="btn-main" id="firstBusy" style="background:var(--grey-soft);color:var(--ink)">It's occupied or out of order</button>
   </div>
 </div>
 
-<!-- QR MODAL -->
 <div class="modal-bg" id="qrModal">
-  <div class="modal" id="qrBox">
-    <button class="close-x" data-close>✕</button>
+  <div class="modal" style="text-align:center">
+    <button class="close-x" data-close>×</button>
     <div class="kicker" id="qrKicker">MACHINE QR</div>
     <h3 id="qrTitle">C-W1</h3>
-    <img id="qrImg" alt="Machine QR" width="220" height="220" style="border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff">
+    <img id="qrImg" alt="Machine QR" width="220" height="220">
     <p class="sub">Tape this beside the machine — scanning opens its page for neighbours.</p>
     <button class="btn-main" id="qrCopy">Copy machine link</button>
   </div>
 </div>
 
-<!-- ABOUT MODAL -->
 <div class="modal-bg" id="aboutModal">
   <div class="modal">
-    <button class="close-x" data-close>✕</button>
+    <button class="close-x" data-close>×</button>
     <div class="kicker">ABOUT SPINSOPT</div>
     <h3>A little teamwork goes a long way.</h3>
-    <p class="body" style="margin-top:10px">SpinSpot is a community-reported laundry board for KK12. Residents can check the laundry rooms at Blocks C and D. Each has 3 washers and 3 dryers.</p>
+    <p class="body" style="margin-top:10px">SpinSpot is a community-reported laundry board for KK12. Laundry rooms are in Blocks C and D; each has 3 washers and 3 dryers.</p>
     <ol>
       <li><b>Check before you go.</b> "Not checked" means nobody has confirmed the machine's status.</li>
       <li><b>At the machine, start a cycle.</b> Start it here too so the timer is shared.</li>
-      <li><b>Collect and confirm.</b> A finished countdown means "Awaiting collection", not automatically available. Confirm it's empty only after checking.</li>
+      <li><b>Collect and confirm.</b> A finished countdown means "Awaiting collection", not automatically available.</li>
     </ol>
-    <div class="callout">This board does not reserve machines, take payment or detect real machine activity. Your block preference stays on this device. Cycle updates are shared with everyone on the board.</div>
-    <button class="btn-main" data-close>Got it, let's check</button>
-  </div>
-</div>
-
-<!-- BLOCK PICKER MODAL -->
-<div class="modal-bg" id="blockModal">
-  <div class="modal">
-    <button class="close-x" data-close>✕</button>
-    <div class="kicker">YOUR BLOCK</div>
-    <h3>Where do you live?</h3>
-    <p class="body">We'll highlight the nearest laundry room. Laundry rooms are in Blocks C and D.</p>
-    <select id="blockSelect">
-      <option value="block-c">Block A / B — use Block C</option>
-      <option value="block-c2">Block C</option>
-      <option value="block-d">Block D</option>
-    </select>
-    <button class="btn-main" id="blockConfirm">Save</button>
+    <div class="callout">This board does not reserve machines, take payment or detect real machine activity. Your name and block preference stay with the board to make coordination friendlier.</div>
+    <button class="btn-main" data-close>Got it</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ Config ============ */
 const ROOMS = {
   'block-c': { name: 'Block C laundry room', short: 'Block C' },
   'block-d': { name: 'Block D laundry room', short: 'Block D' },
 };
 const $ = (id) => document.getElementById(id);
-let status = null, myBlock = localStorage.getItem('spinBlock') || 'block-c';
+let me = { name: localStorage.getItem('spinName') || '', phone: localStorage.getItem('spinPhone') || '' };
+let myBlock = localStorage.getItem('spinBlock') || 'block-c';
+let status = null, fetchedAt = Date.now();
 let filterType = 'all', filterStatus = 'all';
-let startCtx = null, collectCtx = null, checkCtx = null;
+let startCtx = null, checkCtx = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
 function ago(ts) { if (!ts) return ''; const s = Math.floor((Date.now() - ts) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; return Math.floor(s / 3600) + 'h ago'; }
 function fmt(msLeft) { const t = Math.max(0, Math.floor(msLeft / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
 
+/* ============ Login gate ============ */
+function showLogin() { $('loginScreen').classList.add('show'); $('app').classList.remove('show'); }
+function showApp() {
+  $('loginScreen').classList.remove('show');
+  $('app').classList.add('show');
+  $('userName').textContent = me.name || 'Resident';
+  $('userAvatar').textContent = (me.name || 'R').trim()[0].toUpperCase();
+}
+$('loginBtn').onclick = async () => {
+  const name = $('loginName').value.trim();
+  const phone = $('loginPhone').value.trim();
+  $('loginErr').textContent = '';
+  try {
+    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }) });
+    const data = await res.json();
+    if (!res.ok) { $('loginErr').textContent = data.error || 'Please try again'; return; }
+    me = { name: data.name, phone: data.phone };
+    localStorage.setItem('spinName', me.name);
+    localStorage.setItem('spinPhone', me.phone);
+    showApp(); refresh();
+  } catch { $('loginErr').textContent = 'Cannot reach the server.'; }
+};
+$('loginPhone').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('loginName').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPhone').focus(); });
+if (me.name && me.phone) showApp(); else showLogin();
+
 /* ============ Render ============ */
 const STATUS_LABEL = { available: 'Available', in_use: 'In use', awaiting: 'Awaiting collection', not_checked: 'Not checked' };
 const STATUS_DESC = {
-  available: '✓ A resident confirmed it\'s empty.',
-  in_use: '🌀 A cycle is running — timer below.',
-  awaiting: '⏱ Timer ended — waiting for collection.',
-  not_checked: '? Be the first to check this machine.',
+  available: 'A resident confirmed it\'s empty.',
+  in_use: 'A cycle is running.',
+  awaiting: 'Timer ended — waiting for collection.',
+  not_checked: 'Be the first to check this machine.',
 };
+const WASHER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M8 6.5h.01M11 6.5h.01"/><path d="M9 13c1-1 2 1 3 0s2 1 3 0"/></svg>';
+const DRYER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h9a2.5 2.5 0 1 0-2.4-3.2"/><path d="M4 12h13a2.5 2.5 0 1 1-2.4 3.2"/><path d="M4 16h7a2 2 0 1 1-1.9 2.6"/></svg>';
+const QR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 17h4v4h-4z"/></svg>';
 
 function render() {
   if (!status) return;
   const now = status.now + (Date.now() - fetchedAt);
-  $('blockName').textContent = ROOMS[myBlock].short;
-  $('blockAvatar').textContent = ROOMS[myBlock].short.slice(-1);
-  $('roomTitle').textContent = ROOMS[myBlock].name;
 
-  // chips
-  const chips = $('roomChips'); chips.innerHTML = '';
+  // header block tabs
+  const tabs = $('blockTabs'); tabs.innerHTML = '';
   for (const [rid, room] of Object.entries(ROOMS)) {
     const b = document.createElement('button');
-    b.className = 'room-chip' + (rid === myBlock ? ' active' : '');
-    const all = [...status.rooms[rid].washers, ...status.rooms[rid].dryers];
-    const free = all.filter(m => m.status === 'available').length;
-    b.innerHTML = `<b>📍 ${room.short}</b><small>${free} available · 3 washers · 3 dryers</small>`;
+    b.textContent = room.short;
+    b.className = rid === myBlock ? 'active' : '';
     b.onclick = () => { myBlock = rid; localStorage.setItem('spinBlock', rid); render(); refresh(); };
-    chips.appendChild(b);
+    tabs.appendChild(b);
   }
+  $('userRoom').textContent = ROOMS[myBlock].short;
+  $('roomTitle').textContent = ROOMS[myBlock].name;
 
   const room = status.rooms[myBlock];
   const all = [...room.washers, ...room.dryers];
-
-  // counts
   const n = (s) => all.filter(m => m.status === s).length;
-  $('counts').innerHTML = `
-    <span><span class="dot g"></span><b>${n('available')}</b> available</span>
-    <span><span class="dot p"></span><b>${n('in_use')}</b> in use</span>
-    <span><span class="dot a"></span><b>${n('awaiting')}</b> to collect</span>
-    <span style="margin-left:auto">${n('not_checked')} not checked</span>`;
 
-  // collection banner (any machine awaiting)
+  // big summary
+  $('summary').innerHTML = `
+    <div class="sum-card available"><span class="swatch"></span><span class="n">${n('available')}</span><span class="lbl">Available now</span></div>
+    <div class="sum-card inuse"><span class="swatch"></span><span class="n">${n('in_use')}</span><span class="lbl">In use</span></div>
+    <div class="sum-card collect"><span class="swatch"></span><span class="n">${n('awaiting')}</span><span class="lbl">To collect</span></div>
+    <div class="sum-card unchecked"><span class="swatch"></span><span class="n">${n('not_checked')}</span><span class="lbl">Not checked</span></div>`;
+
+  // collect banner
   const awaiting = all.filter(m => m.status === 'awaiting');
   const banner = $('collectBanner');
   if (awaiting.length) {
@@ -471,53 +498,56 @@ function render() {
     const m = awaiting[0];
     $('collectTitle').textContent = `Your ${m.type} is ready to collect`;
     $('collectSub').textContent = `${m.code} · Please collect your load`;
-    collectCtx = { roomId: myBlock, type: m.type, number: m.number };
+    checkCtx = { type: m.type, number: m.number };
   } else banner.classList.remove('show');
 
   // machines
   const grid = $('machines'); grid.innerHTML = '';
   const list = all.filter(m =>
     (filterType === 'all' || m.type === filterType) &&
-    (filterStatus === 'all' || m.status === filterStatus));
+    (filterStatus === 'all' || m.status === filterStatus))
+    .sort((a, b) => (a.status === 'available' ? -1 : 1) - (b.status === 'available' ? -1 : 1));
   for (const m of list) {
     const el = document.createElement('div');
-    el.className = 'machine';
+    el.className = 'machine is-' + m.status;
     let timerHtml = '';
-    if (m.status === 'in_use' && m.endsAt) timerHtml = `<div class="timer" data-ends="${m.endsAt}">${fmt(m.endsAt - now)}</div>`;
+    if (m.status === 'in_use' && m.endsAt) {
+      const total = CYCLE_MS(m.type);
+      const left = Math.max(0, m.endsAt - now);
+      const pct = Math.max(0, Math.min(100, (left / total) * 100));
+      timerHtml = `<div class="timer" data-ends="${m.endsAt}">${fmt(left)} left</div>
+        <div class="progress"><i style="width:${pct}%"></i></div>`;
+    }
+    let btn = '';
+    if (m.status === 'in_use') btn = `<button class="btn-main" disabled>Cycle running</button>`;
+    else if (m.status === 'awaiting') btn = `<button class="btn-main amber act-collect">Collect &amp; free up</button>`;
+    else if (m.status === 'not_checked') btn = `<button class="btn-main act-check">Check this machine</button>`;
+    else btn = `<button class="btn-main green act-start">${m.type === 'washer' ? 'Start a wash' : 'Start a dry'}</button>`;
     el.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="top-row">
         <span class="badge ${m.status}">${STATUS_LABEL[m.status]}</span>
-        <button class="foot qr" title="Machine QR" style="border:none;background:none;cursor:pointer">🔳</button>
+        <button class="btn-qr act-qr" title="Machine QR">${QR_SVG}</button>
       </div>
-      <div class="top">
-        <div class="icon ${m.type}">${m.type === 'washer' ? '🌀' : '♨️'}</div>
-        <div><h3>${m.type === 'washer' ? 'Washer' : 'Dryer'} 0${m.number}</h3><div class="code">${m.code} / ${ROOMS[myBlock].short}</div></div>
+      <div class="head">
+        <div class="icon ${m.type}">${m.type === 'washer' ? WASHER_SVG : DRYER_SVG}</div>
+        <div><h3>${m.type === 'washer' ? 'Washer' : 'Dryer'} 0${m.number}</h3><div class="code">${m.code} · ${ROOMS[myBlock].short}</div></div>
       </div>
       <div class="desc">${STATUS_DESC[m.status]}${m.status === 'in_use' && m.by ? ' <b>(' + m.by + ')</b>' : ''}</div>
       ${timerHtml}
       <div class="updated">${m.updatedAt ? 'Updated ' + ago(m.updatedAt) : 'No resident updates yet'}</div>
-      <div class="actions">
-        <button class="btn-main act-start" ${m.status === 'in_use' ? 'disabled' : ''}>${m.type === 'washer' ? 'Start a wash' : 'Start a dry'}</button>
-        <button class="btn-qr act-qr">🔳</button>
-      </div>
+      <div class="actions">${btn}</div>
       <div class="foot">
         <button class="act-empty">It's empty</button>
         <button class="act-issue">Report issue</button>
       </div>`;
-    el.querySelector('.act-start').onclick = () => openStart(m);
-    el.querySelector('.act-qr').onclick = () => openQr(m);
-    el.querySelector('.qr').onclick = () => openQr(m);
-    el.querySelector('.act-empty').onclick = () => openFirstCheck(m, true);
-    el.querySelector('.act-issue').onclick = () => doAction('/api/issue', { roomId: myBlock, type: m.type, number: m.number });
-    if (m.status === 'awaiting') {
-      el.querySelector('.act-start').textContent = 'Collect & free up';
-      el.querySelector('.act-start').disabled = false;
-      el.querySelector('.act-start').onclick = () => openCheck(m);
-    }
-    if (m.status === 'not_checked') {
-      el.querySelector('.act-start').textContent = 'Check this machine';
-      el.querySelector('.act-start').onclick = () => openFirstCheck(m, false);
-    }
+    const ctx = { roomId: myBlock, type: m.type, number: m.number };
+    const q = (c) => el.querySelector(c);
+    if (q('.act-start')) q('.act-start').onclick = () => openStart(m);
+    if (q('.act-collect')) q('.act-collect').onclick = () => openCheck(m);
+    if (q('.act-check')) q('.act-check').onclick = () => openFirstCheck(m, false);
+    q('.act-qr').onclick = () => openQr(m);
+    q('.act-empty').onclick = () => openFirstCheck(m, true);
+    q('.act-issue').onclick = () => doAction('/api/issue', ctx);
     grid.appendChild(el);
   }
   if (!list.length) grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;padding:20px 0">No machines match this filter.</p>';
@@ -532,26 +562,30 @@ function render() {
     $('headsUpAlt').style.display = 'none';
   } else {
     $('headsUp').textContent = `Nothing free in ${ROOMS[myBlock].short} right now.`;
-    $('headsUpSub').textContent = 'Check the cards and pick your next spin.';
+    $('headsUpSub').textContent = `${otherFree} confirmed available in ${ROOMS[otherRid].short} — or wait for a collection.`;
     $('headsUpAlt').style.display = 'flex';
     $('altRoom').textContent = ROOMS[otherRid].short;
-    $('headsUpSub').textContent = `${otherFree} confirmed available in ${ROOMS[otherRid].short} — or wait for a collection.`;
   }
-  $('btnAltView').onclick = () => { myBlock = otherRid; localStorage.setItem('spinBlock', myBlock); render(); refresh(); };
 
   $('logList').innerHTML = status.log.map(l => `
-    <div class="log-item"><span class="dot ${l.text.includes('collected') || l.text.includes('empty') ? 'g' : l.text.includes('started') ? 'p' : 'a'}"></span>
+    <div class="log-item"><span class="dot" style="background:${l.text.includes('collected') || l.text.includes('empty') ? 'var(--green)' : l.text.includes('started') ? 'var(--purple)' : 'var(--amber)'}"></span>
     <span class="what"><b>${l.code}</b><div>${l.text}</div></span><time>${ago(l.at)}</time></div>`).join('') || '<p style="color:var(--muted);font-size:.82rem">No updates yet.</p>';
 
   $('helpedCount').textContent = `${status.helped} helpful check-ins · self-reported`;
   renderTick();
 }
+function CYCLE_MS(type) { return (type === 'washer' ? 45 : 60) * 60000; }
 
 function renderTick() {
   if (!status) return;
   const now = status.now + (Date.now() - fetchedAt);
   document.querySelectorAll('.timer').forEach(el => {
-    el.textContent = fmt(+el.dataset.ends - now);
+    el.textContent = fmt(+el.dataset.ends - now) + ' left';
+  });
+  document.querySelectorAll('.progress i').forEach(el => {
+    const ends = +el.closest('.machine').querySelector('.timer').dataset.ends;
+    const pct = Math.max(0, Math.min(100, ((ends - now) / CYCLE_MS(ends > now && el.dataset.type === 'dryer' ? 'dryer' : 'washer')) * 100));
+    el.style.width = pct + '%';
   });
 }
 
@@ -565,15 +599,11 @@ function openStart(m) {
   startCtx = m;
   $('startKicker').textContent = ROOMS[myBlock].name.toUpperCase();
   $('startSub').textContent = `${m.code} · ${m.type === 'washer' ? 'Washer' : 'Dryer'}`;
-  $('startName').value = localStorage.getItem('spinName') || '';
   openModal('startModal');
 }
 $('startConfirm').onclick = () => {
-  const name = $('startName').value.trim();
-  if (name) localStorage.setItem('spinName', name);
-  doAction('/api/start', { roomId: myBlock, type: startCtx.type, number: startCtx.number, by: name || 'A resident' }, 'Timer started — thanks for sharing!');
+  doAction('/api/start', { roomId: myBlock, type: startCtx.type, number: startCtx.number, by: me.name }, 'Timer started — thanks, ' + me.name + '!');
 };
-
 function openCheck(m) {
   checkCtx = m;
   $('checkKicker').textContent = ROOMS[myBlock].name.toUpperCase();
@@ -581,9 +611,8 @@ function openCheck(m) {
   openModal('checkModal');
 }
 $('checkConfirm').onclick = () => {
-  doAction('/api/collect', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Collected — machine marked available 🎉');
+  doAction('/api/collect', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Collected — machine marked available');
 };
-
 function openFirstCheck(m, emptyFlow) {
   checkCtx = m;
   $('firstKicker').textContent = ROOMS[myBlock].name.toUpperCase();
@@ -592,35 +621,18 @@ function openFirstCheck(m, emptyFlow) {
   openModal('firstModal');
 }
 $('firstEmpty').onclick = () => {
-  doAction('/api/empty', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Thanks — marked as available ✓');
+  doAction('/api/empty', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Thanks — marked as available');
 };
 $('firstBusy').onclick = () => {
-  doAction('/api/check', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number, empty: false, by: 'A resident' }, 'Noted — machine marked in use.');
+  doAction('/api/check', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number, empty: false, by: me.name }, 'Noted — machine marked in use');
 };
-
 $('btnCollected').onclick = () => {
-  if (collectCtx) doAction('/api/collect', collectCtx, 'Collected — machine marked available 🎉');
+  if (checkCtx) doAction('/api/collect', { roomId: myBlock, type: checkCtx.type, number: checkCtx.number }, 'Collected — machine marked available');
 };
-$('btnHelped').onclick = async () => {
-  await fetch('/api/helped', { method: 'POST' });
-  toast('Thank you! 💜');
-  refresh();
-};
+$('btnHelped').onclick = async () => { await fetch('/api/helped', { method: 'POST' }); toast('Thank you.'); refresh(); };
 $('btnRefresh').onclick = () => refresh();
 $('aboutLink').onclick = (e) => { e.preventDefault(); openModal('aboutModal'); };
 
-$('blockPick').onclick = () => {
-  $('blockSelect').value = myBlock;
-  openModal('blockModal');
-};
-$('blockConfirm').onclick = () => {
-  const v = $('blockSelect').value;
-  myBlock = v === 'block-c2' ? 'block-c' : v;
-  localStorage.setItem('spinBlock', myBlock);
-  closeModals(); render(); refresh();
-};
-
-// filter buttons
 document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
@@ -633,25 +645,22 @@ async function doAction(ep, body, okMsg) {
   try {
     const res = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const data = await res.json();
-    if (res.ok) { toast(okMsg || 'Done!'); closeModals(); refresh(); }
+    if (res.ok) { toast(okMsg || 'Done'); closeModals(); refresh(); }
     else toast(data.error || 'Something went wrong');
   } catch { toast('Cannot reach the server.'); }
 }
 
-/* ============ QR via Google Chart API (reliable, no extra deps) ============ */
+/* ============ QR ============ */
 function openQr(m) {
   const link = location.origin + '/?machine=' + m.code;
   $('qrKicker').textContent = ROOMS[myBlock].name.toUpperCase();
   $('qrTitle').textContent = `${m.code} — ${m.type === 'washer' ? 'Washer' : 'Dryer'} 0${m.number}`;
   $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(link);
-  $('qrCopy').onclick = () => {
-    navigator.clipboard.writeText(link).then(() => toast('Link copied!'));
-  };
+  $('qrCopy').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link copied'));
   openModal('qrModal');
 }
 
 /* ============ Polling ============ */
-let fetchedAt = Date.now();
 async function refresh() {
   try {
     const res = await fetch('/api/status');
@@ -664,26 +673,24 @@ refresh();
 setInterval(refresh, 10000);
 setInterval(renderTick, 1000);
 
-/* ============ PWA install ============ */
+/* ============ PWA ============ */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
   $('installHint').style.display = 'block';
   const btn = document.createElement('button');
-  btn.className = 'btn-main'; btn.style.cssText = 'margin-top:10px;padding:10px 16px';
-  btn.textContent = '📲 Install SpinSpot app';
-  btn.onclick = async () => { deferredPrompt.prompt(); deferredPrompt = null; btn.remove(); };
+  btn.className = 'btn-main'; btn.style.cssText = 'margin-top:10px;padding:10px 16px;max-width:260px';
+  btn.textContent = 'Install SpinSpot app';
+  btn.onclick = () => { deferredPrompt.prompt(); deferredPrompt = null; btn.remove(); };
   $('installHint').appendChild(btn);
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
-/* deep link: ?machine=C-W1 */
-const params = new URLSearchParams(location.search);
-const mcode = params.get('machine');
+const mcode = new URLSearchParams(location.search).get('machine');
 if (mcode) {
-  const rid = mcode[0] === 'C' ? 'block-c' : 'block-d';
-  myBlock = rid; localStorage.setItem('spinBlock', rid);
+  myBlock = mcode[0] === 'C' ? 'block-c' : 'block-d';
+  localStorage.setItem('spinBlock', myBlock);
 }
 </script>
 </body>
