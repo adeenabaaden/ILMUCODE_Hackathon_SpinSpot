@@ -36,7 +36,9 @@ module.exports = async (req, res) => {
   switch (lastSegment(req)) {
     case 'start': {
       if (m.status === 'in_use') return json(res, 409, { error: 'Machine already in use' });
-      m.status = 'in_use'; m.by = who; m.startedAt = now;
+      m.status = 'in_use'; m.by = who;
+      m.byPhone = String(body.byPhone || '').replace(/\D/g, '').slice(0, 15) || null;
+      m.startedAt = now;
       m.endsAt = now + CYCLE_MINUTES[type] * 60000; m.updatedAt = now;
       addLog(s, code, `Cycle started by ${who}`);
       break;
@@ -61,6 +63,7 @@ module.exports = async (req, res) => {
     case 'check': {
       m.status = body.empty ? 'available' : 'in_use';
       m.by = body.empty ? null : who;
+      m.byPhone = body.empty ? null : (String(body.byPhone || '').replace(/\D/g, '').slice(0, 15) || null);
       m.startedAt = body.empty ? null : now;
       m.endsAt = body.empty ? null : now + CYCLE_MINUTES[type] * 60000;
       m.updatedAt = now;
